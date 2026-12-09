@@ -1,0 +1,10 @@
+.env
+target/
+out/
+*.class
+*.log
+backups/*.dump
+backups/*.sha256
+backups/*.sql
+run_scheduled_backup.ps1
+!lib/*.jar
