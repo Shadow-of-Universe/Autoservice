@@ -441,7 +441,7 @@ public final class Dialogs {
         addFormRow(form, 2, "Подтверждение пароля", confirmField);
 
         JLabel policyLabel = new JLabel(
-                "<html><body style='width:380px;color:#52627A;'>"
+                "<html><body style='width:380px;color:#94A3B8;'>"
                         + "<b>Требования к паролю:</b><br>"
                         + PASSWORD_POLICY_HINT
                         + "</body></html>"

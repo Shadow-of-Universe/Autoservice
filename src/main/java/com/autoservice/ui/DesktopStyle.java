@@ -47,35 +47,40 @@ public final class DesktopStyle {
 
     public static final Locale RU_LOCALE = Locale.forLanguageTag("ru-RU");
 
-    public static final Color BG_APP = new Color(0xF5F3EE);
-    public static final Color BG_CARD = Color.WHITE;
-    public static final Color BG_HEADER_SOFT = new Color(0xF9F6F0);
-    public static final Color BG_SIDEBAR = new Color(0x1E2126);
-    public static final Color BG_SIDEBAR_HOVER = new Color(0x2D323B);
-    public static final Color BG_SIDEBAR_ACTIVE = new Color(0xD97706);
-    public static final Color SIDEBAR_TEXT = new Color(0xF3F4F6);
-    public static final Color SIDEBAR_MUTED = new Color(0xB8BDC7);
+    public static final Color BG_APP = new Color(0x0F172A);
+    public static final Color BG_CARD = new Color(0x1E293B);
+    public static final Color BG_HEADER_SOFT = new Color(0x263449);
+    public static final Color BG_INPUT = new Color(0x0F172A);
+    public static final Color BG_ROW_ALT = new Color(0x1A2436);
+    public static final Color BG_SIDEBAR = new Color(0x1E293B);
+    public static final Color BG_SIDEBAR_HOVER = new Color(0x263449);
+    public static final Color BG_SIDEBAR_ACTIVE = new Color(0x1E3A5F);
+    public static final Color SIDEBAR_TEXT = new Color(0xF1F5F9);
+    public static final Color SIDEBAR_MUTED = new Color(0x94A3B8);
 
-    public static final Color TEXT_PRIMARY = new Color(0x1F2328);
-    public static final Color TEXT_MUTED = new Color(0x656D76);
-    public static final Color BORDER = new Color(0xE4DFD5);
-    public static final Color BORDER_SUBTLE = new Color(0xEFECE6);
+    public static final Color TEXT_PRIMARY = new Color(0xF1F5F9);
+    public static final Color TEXT_MUTED = new Color(0x94A3B8);
+    public static final Color BORDER = new Color(0x334155);
+    public static final Color BORDER_SUBTLE = new Color(0x273548);
 
-    public static final Color ACCENT_PRIMARY = new Color(0xC96408);
-    public static final Color ACCENT_PRIMARY_HOVER = new Color(0xAE5505);
-    public static final Color ACCENT_PRIMARY_PRESSED = new Color(0x8E4403);
-    public static final Color ACCENT_PRIMARY_LIGHT = new Color(0xFDF1E3);
+    public static final Color ACCENT_PRIMARY = new Color(0x3B82F6);
+    public static final Color ACCENT_PRIMARY_HOVER = new Color(0x2563EB);
+    public static final Color ACCENT_PRIMARY_PRESSED = new Color(0x1D4ED8);
+    public static final Color ACCENT_PRIMARY_LIGHT = new Color(0x1E3A5F);
+    public static final Color ACCENT_TEXT_SOFT = new Color(0x93C5FD);
 
-    public static final Color SUCCESS = new Color(0x1E7A56);
-    public static final Color SUCCESS_HOVER = new Color(0x166043);
-    public static final Color SUCCESS_LIGHT = new Color(0xE7F6EF);
+    public static final Color SUCCESS = new Color(0x34D399);
+    public static final Color SUCCESS_FILL = new Color(0x059669);
+    public static final Color SUCCESS_HOVER = new Color(0x047857);
+    public static final Color SUCCESS_LIGHT = new Color(0x10342B);
 
-    public static final Color WARNING = new Color(0xA16207);
-    public static final Color WARNING_LIGHT = new Color(0xFEF9C3);
+    public static final Color WARNING = new Color(0xFBBF24);
+    public static final Color WARNING_LIGHT = new Color(0x3B2B10);
 
-    public static final Color DANGER = new Color(0xB91C1C);
-    public static final Color DANGER_HOVER = new Color(0x991B1B);
-    public static final Color DANGER_LIGHT = new Color(0xFEE2E2);
+    public static final Color DANGER = new Color(0xF87171);
+    public static final Color DANGER_FILL = new Color(0xDC2626);
+    public static final Color DANGER_HOVER = new Color(0xB91C1C);
+    public static final Color DANGER_LIGHT = new Color(0x3D1720);
 
     public static final String FONT_FAMILY = "Segoe UI";
 
@@ -101,24 +106,70 @@ public final class DesktopStyle {
         }
 
         UIManager.put("Panel.background", BG_APP);
+        UIManager.put("Panel.foreground", TEXT_PRIMARY);
         UIManager.put("Label.foreground", TEXT_PRIMARY);
-        UIManager.put("TextField.background", BG_CARD);
+        UIManager.put("Viewport.background", BG_CARD);
+        UIManager.put("ScrollPane.background", BG_CARD);
+        UIManager.put("ScrollBar.background", BG_APP);
+        UIManager.put("ScrollBar.thumb", BORDER);
+        UIManager.put("ScrollBar.track", BG_APP);
+        UIManager.put("SplitPane.background", BG_APP);
+        UIManager.put("SplitPaneDivider.draggingColor", ACCENT_PRIMARY);
+
+        UIManager.put("TextField.background", BG_INPUT);
         UIManager.put("TextField.foreground", TEXT_PRIMARY);
-        UIManager.put("PasswordField.background", BG_CARD);
+        UIManager.put("TextField.caretForeground", TEXT_PRIMARY);
+        UIManager.put("TextField.inactiveForeground", TEXT_MUTED);
+        UIManager.put("PasswordField.background", BG_INPUT);
         UIManager.put("PasswordField.foreground", TEXT_PRIMARY);
-        UIManager.put("TextArea.background", BG_CARD);
+        UIManager.put("PasswordField.caretForeground", TEXT_PRIMARY);
+        UIManager.put("TextArea.background", BG_INPUT);
         UIManager.put("TextArea.foreground", TEXT_PRIMARY);
-        UIManager.put("ComboBox.background", BG_CARD);
+        UIManager.put("TextArea.caretForeground", TEXT_PRIMARY);
+
+        UIManager.put("ComboBox.background", BG_INPUT);
         UIManager.put("ComboBox.foreground", TEXT_PRIMARY);
+        UIManager.put("ComboBox.selectionBackground", ACCENT_PRIMARY);
+        UIManager.put("ComboBox.selectionForeground", Color.WHITE);
+        UIManager.put("ComboBox.buttonBackground", BG_HEADER_SOFT);
+        UIManager.put("List.background", BG_CARD);
+        UIManager.put("List.foreground", TEXT_PRIMARY);
+        UIManager.put("List.selectionBackground", ACCENT_PRIMARY_LIGHT);
+        UIManager.put("List.selectionForeground", TEXT_PRIMARY);
+
+        UIManager.put("CheckBox.background", BG_CARD);
+        UIManager.put("CheckBox.foreground", TEXT_PRIMARY);
+        UIManager.put("RadioButton.background", BG_CARD);
+        UIManager.put("RadioButton.foreground", TEXT_PRIMARY);
+
         UIManager.put("Table.background", BG_CARD);
         UIManager.put("Table.foreground", TEXT_PRIMARY);
         UIManager.put("Table.selectionBackground", ACCENT_PRIMARY_LIGHT);
         UIManager.put("Table.selectionForeground", TEXT_PRIMARY);
         UIManager.put("Table.gridColor", BORDER_SUBTLE);
-        UIManager.put("TabbedPane.background", BG_APP);
-        UIManager.put("TabbedPane.contentAreaColor", BG_CARD);
-        UIManager.put("OptionPane.background", BG_APP);
+        UIManager.put("TableHeader.background", BG_HEADER_SOFT);
+        UIManager.put("TableHeader.foreground", TEXT_MUTED);
+
+        UIManager.put("TabbedPane.background", BG_CARD);
+        UIManager.put("TabbedPane.foreground", TEXT_PRIMARY);
+        UIManager.put("TabbedPane.selected", BG_HEADER_SOFT);
+        UIManager.put("TabbedPane.selectedForeground", ACCENT_TEXT_SOFT);
+        UIManager.put("TabbedPane.contentAreaColor", BG_APP);
+        UIManager.put("TabbedPane.darkShadow", BORDER);
+        UIManager.put("TabbedPane.light", BORDER);
+        UIManager.put("TabbedPane.highlight", BORDER);
+        UIManager.put("TabbedPane.focus", ACCENT_PRIMARY);
+
+        UIManager.put("Button.background", BG_HEADER_SOFT);
+        UIManager.put("Button.foreground", TEXT_PRIMARY);
+        UIManager.put("Button.select", ACCENT_PRIMARY_LIGHT);
+        UIManager.put("Button.focus", ACCENT_PRIMARY);
+        UIManager.put("OptionPane.background", BG_CARD);
         UIManager.put("OptionPane.messageForeground", TEXT_PRIMARY);
+        UIManager.put("ToolTip.background", BG_HEADER_SOFT);
+        UIManager.put("ToolTip.foreground", TEXT_PRIMARY);
+        UIManager.put("PopupMenu.background", BG_CARD);
+        UIManager.put("PopupMenu.foreground", TEXT_PRIMARY);
 
         UIManager.put("OptionPane.yesButtonText", "Да");
         UIManager.put("OptionPane.noButtonText", "Нет");
@@ -185,8 +236,8 @@ public final class DesktopStyle {
                 boolean filled = kind != ButtonKind.SECONDARY;
 
                 if (!isEnabled()) {
-                    fill = new Color(0xEDF0F5);
-                    stroke = BORDER;
+                    fill = new Color(0x1E293B);
+                    stroke = BORDER_SUBTLE;
                 } else {
                     switch (kind) {
                         case PRIMARY -> {
@@ -197,35 +248,35 @@ public final class DesktopStyle {
                             } else {
                                 fill = ACCENT_PRIMARY;
                             }
-                            stroke = hasFocus() ? TEXT_PRIMARY : fill;
+                            stroke = hasFocus() ? ACCENT_TEXT_SOFT : fill;
                         }
                         case SUCCESS -> {
                             if (getModel().isPressed()) {
-                                fill = new Color(0x0D4D37);
+                                fill = new Color(0x065F46);
                             } else if (getModel().isRollover()) {
                                 fill = SUCCESS_HOVER;
                             } else {
-                                fill = SUCCESS;
+                                fill = SUCCESS_FILL;
                             }
-                            stroke = hasFocus() ? TEXT_PRIMARY : fill;
+                            stroke = hasFocus() ? SUCCESS : fill;
                         }
                         case DANGER -> {
                             if (getModel().isPressed()) {
-                                fill = new Color(0x752126);
+                                fill = new Color(0x991B1B);
                             } else if (getModel().isRollover()) {
                                 fill = DANGER_HOVER;
                             } else {
-                                fill = DANGER;
+                                fill = DANGER_FILL;
                             }
-                            stroke = hasFocus() ? TEXT_PRIMARY : fill;
+                            stroke = hasFocus() ? DANGER : fill;
                         }
                         default -> {
                             if (getModel().isPressed()) {
-                                fill = new Color(0xF6E4CE);
+                                fill = new Color(0x1E3A5F);
                             } else if (getModel().isRollover()) {
-                                fill = ACCENT_PRIMARY_LIGHT;
+                                fill = new Color(0x334155);
                             } else {
-                                fill = BG_CARD;
+                                fill = BG_HEADER_SOFT;
                             }
                             stroke = hasFocus() ? ACCENT_PRIMARY : BORDER;
                         }
@@ -233,9 +284,9 @@ public final class DesktopStyle {
                 }
 
                 g2.setColor(fill);
-                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 14, 14);
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
                 g2.setColor(stroke);
-                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 14, 14);
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
                 g2.dispose();
 
                 setForeground(!isEnabled()
@@ -313,7 +364,7 @@ public final class DesktopStyle {
     public static void styleInput(JComponent input) {
         input.setFont(regularFont(14));
         if (input instanceof JTextField tf) {
-            tf.setBackground(BG_CARD);
+            tf.setBackground(BG_INPUT);
             tf.setForeground(TEXT_PRIMARY);
             tf.setCaretColor(TEXT_PRIMARY);
             tf.setBorder(BorderFactory.createCompoundBorder(
@@ -368,7 +419,10 @@ public final class DesktopStyle {
                 setHorizontalAlignment(alignment);
                 setText(value == null ? "—" : value.toString());
                 if (!isSelected) {
-                    setBackground(row % 2 == 0 ? BG_CARD : new Color(0xFCFBF8));
+                    setBackground(row % 2 == 0 ? BG_CARD : BG_ROW_ALT);
+                    setForeground(TEXT_PRIMARY);
+                } else {
+                    setBackground(ACCENT_PRIMARY_LIGHT);
                     setForeground(TEXT_PRIMARY);
                 }
                 return this;
@@ -403,8 +457,8 @@ public final class DesktopStyle {
 
     public static JLabel regularClientBadge(boolean regular) {
         return regular
-                ? createBadge("Постоянный клиент", ACCENT_PRIMARY_LIGHT, ACCENT_PRIMARY)
-                : createBadge("Обычный клиент", new Color(0xEEF2F7), TEXT_MUTED);
+                ? createBadge("Постоянный клиент", ACCENT_PRIMARY_LIGHT, ACCENT_TEXT_SOFT)
+                : createBadge("Обычный клиент", BG_HEADER_SOFT, TEXT_MUTED);
     }
 
     public static JLabel activeBadge(boolean active) {

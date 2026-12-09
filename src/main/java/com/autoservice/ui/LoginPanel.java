@@ -95,7 +95,7 @@ public class LoginPanel extends JPanel {
         topBox.setOpaque(false);
         topBox.setLayout(new BoxLayout(topBox, BoxLayout.Y_AXIS));
 
-        JLabel brandPill = DesktopStyle.createBadge("АВТОСЕРВИС", DesktopStyle.ACCENT_PRIMARY_LIGHT, DesktopStyle.ACCENT_PRIMARY);
+        JLabel brandPill = DesktopStyle.createBadge("АВТОСЕРВИС", DesktopStyle.ACCENT_PRIMARY_LIGHT, DesktopStyle.ACCENT_TEXT_SOFT);
         brandPill.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel title = DesktopStyle.label("Рабочее место автосервиса", 23, Font.BOLD, DesktopStyle.TEXT_PRIMARY);
@@ -134,7 +134,7 @@ public class LoginPanel extends JPanel {
         errorBanner.setForeground(DesktopStyle.DANGER);
         errorBanner.setFont(DesktopStyle.boldFont(12));
         errorBanner.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(0xF3B8B8)),
+                BorderFactory.createLineBorder(DesktopStyle.DANGER),
                 BorderFactory.createEmptyBorder(8, 10, 8, 10)
         ));
 
@@ -157,8 +157,8 @@ public class LoginPanel extends JPanel {
         loginFields.add(Box.createVerticalStrut(14));
 
         JLabel loginNote = new JLabel(
-                "<html><body style='width:380px;color:#656D76;'>"
-                        + "Нет учётной записи? Переключитесь на вкладку <b>«Регистрация»</b> выше, чтобы создать личный доступ."
+                "<html><body style='width:380px;color:#94A3B8;'>"
+                        + "Нет учётной записи? Переключитесь на вкладку <b style='color:#93C5FD'>«Регистрация»</b> выше, чтобы создать личный доступ."
                         + "</body></html>"
         );
         loginNote.setFont(DesktopStyle.regularFont(12));
@@ -253,8 +253,8 @@ public class LoginPanel extends JPanel {
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D) g.create();
         GradientPaint gp = new GradientPaint(
-                0, 0, new Color(0x1B1E23),
-                getWidth(), getHeight(), new Color(0x2F2923)
+                0, 0, new Color(0x1E3A8A),
+                0, getHeight(), DesktopStyle.BG_APP
         );
         g2.setPaint(gp);
         g2.fillRect(0, 0, getWidth(), getHeight());
@@ -424,13 +424,13 @@ public class LoginPanel extends JPanel {
                 + badge(lower, "a–z") + " &nbsp; "
                 + badge(digit, "0–9") + " &nbsp; "
                 + badge(special, "спецсимвол")
-                + "<br><span style='color:#656D76'>Новому пользователю назначается роль «Наблюдатель»; расширенный доступ выдаёт администратор.</span>"
+                + "<br><span style='color:#94A3B8'>Новому пользователю назначается роль «Наблюдатель»; расширенный доступ выдаёт администратор.</span>"
                 + "</body></html>";
         policyHintLabel.setText(html);
     }
 
     private static String badge(boolean ok, String label) {
-        String color = ok ? "#1E7A56" : "#8B949E";
+        String color = ok ? "#34D399" : "#94A3B8";
         String mark = ok ? "✓" : "•";
         return "<span style='color:" + color + ";font-weight:bold'>" + mark + " " + label + "</span>";
     }
@@ -447,21 +447,35 @@ public class LoginPanel extends JPanel {
     }
 
     private static JButton createModeTabButton(String title) {
-        JButton btn = new JButton(title);
-        btn.setFocusPainted(false);
+        JButton btn = new JButton(title) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                boolean active = Boolean.TRUE.equals(getClientProperty("tabActive"));
+                g2.setColor(active ? DesktopStyle.BG_HEADER_SOFT : DesktopStyle.BG_APP);
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
+                if (active) {
+                    g2.setColor(DesktopStyle.ACCENT_PRIMARY);
+                    g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
+                }
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        btn.setContentAreaFilled(false);
+        btn.setOpaque(false);
         btn.setBorderPainted(false);
-        btn.setOpaque(true);
+        btn.setFocusPainted(false);
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btn.setFont(DesktopStyle.boldFont(13));
         return btn;
     }
 
     private static void styleModeButton(JButton btn, boolean active) {
-        btn.setBackground(active ? DesktopStyle.BG_CARD : DesktopStyle.BG_APP);
-        btn.setForeground(active ? DesktopStyle.ACCENT_PRIMARY : DesktopStyle.TEXT_MUTED);
-        btn.setBorder(active
-                ? BorderFactory.createLineBorder(DesktopStyle.BORDER)
-                : BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        btn.putClientProperty("tabActive", active);
+        btn.setForeground(active ? DesktopStyle.ACCENT_TEXT_SOFT : DesktopStyle.TEXT_MUTED);
+        btn.repaint();
     }
 
     private void setInputsEnabled(boolean enabled) {

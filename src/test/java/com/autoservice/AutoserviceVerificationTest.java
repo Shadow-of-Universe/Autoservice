@@ -108,6 +108,9 @@ class AutoserviceVerificationTest {
                     if (literal == null) {
                         continue; // comment or char literal
                     }
+                    if (literal.matches("[A-Za-z]+\\.[A-Za-z]+")) {
+                        continue; // internal Swing UIManager key (e.g. "Viewport.background"), never shown to user
+                    }
                     assertFalse(
                             ErrorTranslator.containsBannedTerm(literal),
                             "Technical jargon found in " + file.getFileName() + ": \"" + literal + "\""

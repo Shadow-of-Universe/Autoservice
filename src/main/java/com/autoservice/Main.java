@@ -62,7 +62,8 @@ public final class Main {
 
     private static void installLookAndFeel() {
         try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            // Кроссплатформенный L&F уважает все тёмные цвета кнопок, вкладок и списков на Windows
+            UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
         } catch (Exception ignored) {
             // Используем тему оформления по умолчанию
         }

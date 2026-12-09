@@ -1348,7 +1348,7 @@ public class AdminPanel extends JPanel {
     }
 
     private static JLabel createPolicyHintLabel(String htmlContent) {
-        JLabel label = new JLabel("<html><body style='width:380px;color:#52627A;'>" + htmlContent + "</body></html>");
+        JLabel label = new JLabel("<html><body style='width:380px;color:#94A3B8;'>" + htmlContent + "</body></html>");
         label.setFont(DesktopStyle.regularFont(12));
         label.setOpaque(true);
         label.setBackground(DesktopStyle.BG_HEADER_SOFT);

@@ -696,8 +696,8 @@ public class ClientsPanel extends JPanel {
             setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 8));
             setHorizontalAlignment(SwingConstants.LEFT);
             if (!isSelected) {
-                setBackground(regular ? DesktopStyle.ACCENT_PRIMARY_LIGHT : (row % 2 == 0 ? DesktopStyle.BG_CARD : new java.awt.Color(0xFAFBFD)));
-                setForeground(regular ? DesktopStyle.ACCENT_PRIMARY : DesktopStyle.TEXT_MUTED);
+                setBackground(regular ? DesktopStyle.ACCENT_PRIMARY_LIGHT : (row % 2 == 0 ? DesktopStyle.BG_CARD : DesktopStyle.BG_ROW_ALT));
+                setForeground(regular ? DesktopStyle.ACCENT_TEXT_SOFT : DesktopStyle.TEXT_MUTED);
             }
             return this;
         }
