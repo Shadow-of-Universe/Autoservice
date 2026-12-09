@@ -13,101 +13,120 @@ import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.GradientPaint;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import java.awt.RenderingHints;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
- * Экран входа сотрудника в информационную систему автосервиса.
+ * Экран входа и регистрации пользователя в системе «Автосервис».
  */
 public class LoginPanel extends JPanel {
+
+    private static final String MODE_LOGIN = "LOGIN";
+    private static final String MODE_REGISTER = "REGISTER";
 
     private final AuthRepository authRepo;
     private final Consumer<UserSession> onAuthenticated;
 
+    private final CardLayout formCards;
+    private final JPanel formHost;
+    private final JButton tabLoginBtn;
+    private final JButton tabRegisterBtn;
+
+    // Поля входа
     private final JTextField usernameField;
     private final JPasswordField passwordField;
     private final JButton loginButton;
+
+    // Поля регистрации
+    private final JTextField regUsernameField;
+    private final JTextField regFullNameField;
+    private final JPasswordField regPasswordField;
+    private final JPasswordField regConfirmField;
+    private final JButton registerButton;
+    private final JLabel policyHintLabel;
+
     private final JLabel errorBanner;
-    private boolean authenticating;
+    private String currentMode = MODE_LOGIN;
+    private boolean busy;
 
     public LoginPanel(AuthRepository authRepo, Consumer<UserSession> onAuthenticated) {
         this.authRepo = Objects.requireNonNull(authRepo, "authRepo");
         this.onAuthenticated = Objects.requireNonNull(onAuthenticated, "onAuthenticated");
 
-        setLayout(new GridLayout(1, 2));
-        setBackground(DesktopStyle.BG_APP);
+        setLayout(new GridBagLayout());
+        setOpaque(true);
 
-        // Левая фирменная панель
-        JPanel brandPanel = new JPanel(new GridBagLayout());
-        brandPanel.setBackground(DesktopStyle.BG_SIDEBAR);
-        brandPanel.setBorder(BorderFactory.createEmptyBorder(36, 40, 36, 40));
+        JPanel card = new JPanel(new BorderLayout(0, 16)) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(DesktopStyle.BG_CARD);
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
+                g2.setColor(DesktopStyle.ACCENT_PRIMARY);
+                g2.fillRoundRect(0, 0, getWidth() - 1, 6, 18, 18);
+                g2.setColor(DesktopStyle.BORDER);
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
+                g2.dispose();
+            }
+        };
+        card.setOpaque(false);
+        card.setBorder(BorderFactory.createEmptyBorder(26, 32, 26, 32));
+        card.setPreferredSize(new Dimension(470, 560));
 
-        JPanel brandContent = new JPanel();
-        brandContent.setOpaque(false);
-        brandContent.setLayout(new BoxLayout(brandContent, BoxLayout.Y_AXIS));
+        // Шапка карточки
+        JPanel topBox = new JPanel();
+        topBox.setOpaque(false);
+        topBox.setLayout(new BoxLayout(topBox, BoxLayout.Y_AXIS));
 
-        JLabel title = DesktopStyle.label("Автосервис", 34, Font.BOLD, Color.WHITE);
+        JLabel brandPill = DesktopStyle.createBadge("АВТОСЕРВИС", DesktopStyle.ACCENT_PRIMARY_LIGHT, DesktopStyle.ACCENT_PRIMARY);
+        brandPill.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel title = DesktopStyle.label("Рабочее место автосервиса", 23, Font.BOLD, DesktopStyle.TEXT_PRIMARY);
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel subtitle = DesktopStyle.label(
-                "Рабочее место сотрудника",
-                18,
-                Font.BOLD,
-                DesktopStyle.SIDEBAR_TEXT
-        );
+        JLabel subtitle = DesktopStyle.subtitleLabel("Учёт заказов, клиентов, склада и отчётности");
         subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel summary = new JLabel(
-                "<html><body style='width:340px;color:#BCCBE4;'>"
-                        + "Оформление заказов на ремонт и обслуживание, учёт клиентов и автомобилей, "
-                        + "контроль остатков склада и формирование отчётности."
-                        + "</body></html>"
-        );
-        summary.setFont(DesktopStyle.regularFont(14));
-        summary.setAlignmentX(Component.LEFT_ALIGNMENT);
+        // Переключатель «Вход» / «Регистрация»
+        JPanel switcher = new JPanel(new GridLayout(1, 2, 6, 0));
+        switcher.setBackground(DesktopStyle.BG_APP);
+        switcher.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
+        switcher.setAlignmentX(Component.LEFT_ALIGNMENT);
+        switcher.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
 
-        brandContent.add(title);
-        brandContent.add(Box.createVerticalStrut(8));
-        brandContent.add(subtitle);
-        brandContent.add(Box.createVerticalStrut(18));
-        brandContent.add(summary);
-        brandPanel.add(brandContent);
+        tabLoginBtn = createModeTabButton("Вход");
+        tabRegisterBtn = createModeTabButton("Регистрация");
+        switcher.add(tabLoginBtn);
+        switcher.add(tabRegisterBtn);
 
-        // Правая панель с карточкой входа
-        JPanel rightPanel = new JPanel(new GridBagLayout());
-        rightPanel.setBackground(DesktopStyle.BG_APP);
-        rightPanel.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
+        topBox.add(brandPill);
+        topBox.add(Box.createVerticalStrut(10));
+        topBox.add(title);
+        topBox.add(Box.createVerticalStrut(4));
+        topBox.add(subtitle);
+        topBox.add(Box.createVerticalStrut(16));
+        topBox.add(switcher);
 
-        JPanel card = DesktopStyle.createCard(new BorderLayout(0, 18), 28);
-        card.setPreferredSize(new Dimension(420, 410));
+        card.add(topBox, BorderLayout.NORTH);
 
-        JPanel headerPanel = new JPanel();
-        headerPanel.setOpaque(false);
-        headerPanel.setLayout(new BoxLayout(headerPanel, BoxLayout.Y_AXIS));
-        JLabel loginHeading = DesktopStyle.label("Вход в систему", 25, Font.BOLD, DesktopStyle.TEXT_PRIMARY);
-        loginHeading.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JLabel loginHint = DesktopStyle.subtitleLabel("Введите логин и пароль сотрудника автосервиса.");
-        loginHint.setAlignmentX(Component.LEFT_ALIGNMENT);
-        headerPanel.add(loginHeading);
-        headerPanel.add(Box.createVerticalStrut(6));
-        headerPanel.add(loginHint);
-        card.add(headerPanel, BorderLayout.NORTH);
-
-        usernameField = new JTextField(22);
-        passwordField = new JPasswordField(22);
-        DesktopStyle.styleInput(usernameField);
-        DesktopStyle.styleInput(passwordField);
-        usernameField.setPreferredSize(new Dimension(340, 38));
-        passwordField.setPreferredSize(new Dimension(340, 38));
-
+        // Общий баннер ошибок
         errorBanner = new JLabel();
         errorBanner.setVisible(false);
         errorBanner.setOpaque(true);
@@ -115,80 +134,186 @@ public class LoginPanel extends JPanel {
         errorBanner.setForeground(DesktopStyle.DANGER);
         errorBanner.setFont(DesktopStyle.boldFont(12));
         errorBanner.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(0xE8B4B7)),
+                BorderFactory.createLineBorder(new Color(0xF3B8B8)),
                 BorderFactory.createEmptyBorder(8, 10, 8, 10)
         ));
 
-        JPanel fieldsPanel = new JPanel();
-        fieldsPanel.setOpaque(false);
-        fieldsPanel.setLayout(new BoxLayout(fieldsPanel, BoxLayout.Y_AXIS));
+        // Форма входа
+        usernameField = new JTextField(22);
+        passwordField = new JPasswordField(22);
+        DesktopStyle.styleInput(usernameField);
+        DesktopStyle.styleInput(passwordField);
+        loginButton = DesktopStyle.primaryButton("Войти в систему");
+        loginButton.setPreferredSize(new Dimension(380, 42));
 
-        JLabel userLabel = DesktopStyle.label("Логин", 13, Font.BOLD, DesktopStyle.TEXT_PRIMARY);
-        userLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        usernameField.setAlignmentX(Component.LEFT_ALIGNMENT);
-        usernameField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        JPanel loginForm = new JPanel(new BorderLayout(0, 14));
+        loginForm.setOpaque(false);
+        JPanel loginFields = new JPanel();
+        loginFields.setOpaque(false);
+        loginFields.setLayout(new BoxLayout(loginFields, BoxLayout.Y_AXIS));
+        addField(loginFields, "Логин", usernameField);
+        loginFields.add(Box.createVerticalStrut(14));
+        addField(loginFields, "Пароль", passwordField);
+        loginFields.add(Box.createVerticalStrut(14));
 
-        JLabel passLabel = DesktopStyle.label("Пароль", 13, Font.BOLD, DesktopStyle.TEXT_PRIMARY);
-        passLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        passwordField.setAlignmentX(Component.LEFT_ALIGNMENT);
-        passwordField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        JLabel loginNote = new JLabel(
+                "<html><body style='width:380px;color:#656D76;'>"
+                        + "Нет учётной записи? Переключитесь на вкладку <b>«Регистрация»</b> выше, чтобы создать личный доступ."
+                        + "</body></html>"
+        );
+        loginNote.setFont(DesktopStyle.regularFont(12));
+        loginNote.setAlignmentX(Component.LEFT_ALIGNMENT);
+        loginFields.add(loginNote);
 
-        errorBanner.setAlignmentX(Component.LEFT_ALIGNMENT);
-        errorBanner.setMaximumSize(new Dimension(Integer.MAX_VALUE, 84));
+        loginForm.add(loginFields, BorderLayout.NORTH);
+        loginForm.add(loginButton, BorderLayout.SOUTH);
 
-        fieldsPanel.add(userLabel);
-        fieldsPanel.add(Box.createVerticalStrut(5));
-        fieldsPanel.add(usernameField);
-        fieldsPanel.add(Box.createVerticalStrut(14));
-        fieldsPanel.add(passLabel);
-        fieldsPanel.add(Box.createVerticalStrut(5));
-        fieldsPanel.add(passwordField);
-        fieldsPanel.add(Box.createVerticalStrut(14));
-        fieldsPanel.add(errorBanner);
+        // Форма регистрации
+        regUsernameField = new JTextField(22);
+        regFullNameField = new JTextField(22);
+        regPasswordField = new JPasswordField(22);
+        regConfirmField = new JPasswordField(22);
+        DesktopStyle.styleInput(regUsernameField);
+        DesktopStyle.styleInput(regFullNameField);
+        DesktopStyle.styleInput(regPasswordField);
+        DesktopStyle.styleInput(regConfirmField);
 
-        card.add(fieldsPanel, BorderLayout.CENTER);
+        policyHintLabel = new JLabel();
+        policyHintLabel.setFont(DesktopStyle.regularFont(11));
+        policyHintLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        updatePolicyIndicator("");
 
-        loginButton = DesktopStyle.primaryButton("Войти");
-        loginButton.setPreferredSize(new Dimension(340, 42));
-        card.add(loginButton, BorderLayout.SOUTH);
+        registerButton = DesktopStyle.primaryButton("Зарегистрироваться и войти");
+        registerButton.setPreferredSize(new Dimension(380, 42));
 
-        rightPanel.add(card);
+        JPanel regForm = new JPanel(new BorderLayout(0, 10));
+        regForm.setOpaque(false);
+        JPanel regFields = new JPanel();
+        regFields.setOpaque(false);
+        regFields.setLayout(new BoxLayout(regFields, BoxLayout.Y_AXIS));
+        addField(regFields, "Логин (латиница, цифры, _)", regUsernameField);
+        regFields.add(Box.createVerticalStrut(8));
+        addField(regFields, "ФИО сотрудника", regFullNameField);
+        regFields.add(Box.createVerticalStrut(8));
+        addField(regFields, "Пароль", regPasswordField);
+        regFields.add(Box.createVerticalStrut(8));
+        addField(regFields, "Подтвердите пароль", regConfirmField);
+        regFields.add(Box.createVerticalStrut(8));
+        regFields.add(policyHintLabel);
 
-        add(brandPanel);
-        add(rightPanel);
+        regForm.add(regFields, BorderLayout.NORTH);
+        regForm.add(registerButton, BorderLayout.SOUTH);
+
+        formCards = new CardLayout();
+        formHost = new JPanel(formCards);
+        formHost.setOpaque(false);
+        formHost.add(loginForm, MODE_LOGIN);
+        formHost.add(regForm, MODE_REGISTER);
+
+        JPanel centerWrap = new JPanel(new BorderLayout(0, 10));
+        centerWrap.setOpaque(false);
+        centerWrap.add(errorBanner, BorderLayout.NORTH);
+        centerWrap.add(formHost, BorderLayout.CENTER);
+        card.add(centerWrap, BorderLayout.CENTER);
+
+        add(card);
+
+        tabLoginBtn.addActionListener(e -> switchMode(MODE_LOGIN));
+        tabRegisterBtn.addActionListener(e -> switchMode(MODE_REGISTER));
 
         loginButton.addActionListener(e -> submitLogin());
         usernameField.addActionListener(e -> submitLogin());
         passwordField.addActionListener(e -> submitLogin());
+
+        registerButton.addActionListener(e -> submitRegister());
+        regConfirmField.addActionListener(e -> submitRegister());
+
+        regPasswordField.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                refreshPolicy();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                refreshPolicy();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                refreshPolicy();
+            }
+        });
+
+        switchMode(MODE_LOGIN);
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        Graphics2D g2 = (Graphics2D) g.create();
+        GradientPaint gp = new GradientPaint(
+                0, 0, new Color(0x1B1E23),
+                getWidth(), getHeight(), new Color(0x2F2923)
+        );
+        g2.setPaint(gp);
+        g2.fillRect(0, 0, getWidth(), getHeight());
+        g2.dispose();
     }
 
     public JButton getLoginButton() {
         return loginButton;
     }
 
+    public JButton getRegisterButton() {
+        return registerButton;
+    }
+
     public void resetFields() {
         usernameField.setText("");
         passwordField.setText("");
+        regUsernameField.setText("");
+        regFullNameField.setText("");
+        regPasswordField.setText("");
+        regConfirmField.setText("");
+        updatePolicyIndicator("");
         clearError();
         setInputsEnabled(true);
+        switchMode(MODE_LOGIN);
     }
 
     public void focusUsername() {
-        SwingUtilities.invokeLater(usernameField::requestFocusInWindow);
+        SwingUtilities.invokeLater(() -> {
+            if (MODE_REGISTER.equals(currentMode)) {
+                regUsernameField.requestFocusInWindow();
+            } else {
+                usernameField.requestFocusInWindow();
+            }
+        });
+    }
+
+    private void switchMode(String mode) {
+        currentMode = mode;
+        clearError();
+        formCards.show(formHost, mode);
+
+        boolean isLogin = MODE_LOGIN.equals(mode);
+        styleModeButton(tabLoginBtn, isLogin);
+        styleModeButton(tabRegisterBtn, !isLogin);
+        focusUsername();
     }
 
     private void submitLogin() {
-        if (authenticating) {
+        if (busy) {
             return;
         }
-
         String username = usernameField.getText();
         char[] secret = passwordField.getPassword();
         String password = new String(secret);
         Arrays.fill(secret, '\0');
 
         if (username == null || username.isBlank()) {
-            showError("Введите логин сотрудника.");
+            showError("Введите логин.");
             usernameField.requestFocusInWindow();
             return;
         }
@@ -199,7 +324,7 @@ public class LoginPanel extends JPanel {
         }
 
         clearError();
-        authenticating = true;
+        busy = true;
         setInputsEnabled(false);
 
         Dialogs.runAsync(
@@ -209,13 +334,13 @@ public class LoginPanel extends JPanel {
                 "Выполняется вход…",
                 () -> authRepo.authenticate(username.trim(), password),
                 session -> {
-                    authenticating = false;
+                    busy = false;
                     passwordField.setText("");
                     setInputsEnabled(true);
                     onAuthenticated.accept(session);
                 },
                 error -> {
-                    authenticating = false;
+                    busy = false;
                     passwordField.setText("");
                     setInputsEnabled(true);
                     showError(ErrorTranslator.translate(error));
@@ -224,17 +349,139 @@ public class LoginPanel extends JPanel {
         );
     }
 
+    private void submitRegister() {
+        if (busy) {
+            return;
+        }
+        String username = regUsernameField.getText();
+        String fullName = regFullNameField.getText();
+        char[] p1 = regPasswordField.getPassword();
+        char[] p2 = regConfirmField.getPassword();
+        String password = new String(p1);
+        String confirm = new String(p2);
+        Arrays.fill(p1, '\0');
+        Arrays.fill(p2, '\0');
+
+        try {
+            ErrorTranslator.validateUsername(username);
+            ErrorTranslator.requireNonBlankMaxLength(fullName, 100, "ФИО");
+            ErrorTranslator.validatePasswordPolicy(password);
+        } catch (ErrorTranslator.ValidationException vex) {
+            showError(vex.getMessage());
+            return;
+        }
+
+        if (!password.equals(confirm)) {
+            showError("Пароли не совпадают. Проверьте подтверждение пароля.");
+            regConfirmField.requestFocusInWindow();
+            return;
+        }
+
+        clearError();
+        busy = true;
+        setInputsEnabled(false);
+
+        Dialogs.runAsync(
+                this,
+                registerButton,
+                null,
+                "Создание учётной записи…",
+                () -> authRepo.register(username.trim(), password, fullName.trim()),
+                session -> {
+                    busy = false;
+                    regPasswordField.setText("");
+                    regConfirmField.setText("");
+                    setInputsEnabled(true);
+                    onAuthenticated.accept(session);
+                },
+                error -> {
+                    busy = false;
+                    setInputsEnabled(true);
+                    showError(ErrorTranslator.translate(error));
+                }
+        );
+    }
+
+    private void refreshPolicy() {
+        char[] chars = regPasswordField.getPassword();
+        String value = new String(chars);
+        Arrays.fill(chars, '\0');
+        updatePolicyIndicator(value);
+    }
+
+    private void updatePolicyIndicator(String pwd) {
+        boolean lenOk = pwd.length() >= 12 && pwd.length() <= 64;
+        boolean noSpace = !pwd.isEmpty() && !pwd.matches(".*\\s.*");
+        boolean upper = pwd.matches(".*[A-Z].*");
+        boolean lower = pwd.matches(".*[a-z].*");
+        boolean digit = pwd.matches(".*[0-9].*");
+        boolean special = pwd.matches(".*[!@#$%^&*()\\-_+=].*");
+
+        String html = "<html><body style='width:380px'>"
+                + badge(lenOk, "12–64 знаков") + " &nbsp; "
+                + badge(noSpace, "без пробелов") + " &nbsp; "
+                + badge(upper, "A–Z") + " &nbsp; "
+                + badge(lower, "a–z") + " &nbsp; "
+                + badge(digit, "0–9") + " &nbsp; "
+                + badge(special, "спецсимвол")
+                + "<br><span style='color:#656D76'>Новому пользователю назначается роль «Наблюдатель»; расширенный доступ выдаёт администратор.</span>"
+                + "</body></html>";
+        policyHintLabel.setText(html);
+    }
+
+    private static String badge(boolean ok, String label) {
+        String color = ok ? "#1E7A56" : "#8B949E";
+        String mark = ok ? "✓" : "•";
+        return "<span style='color:" + color + ";font-weight:bold'>" + mark + " " + label + "</span>";
+    }
+
+    private static void addField(JPanel container, String caption, JTextField field) {
+        JLabel lbl = DesktopStyle.label(caption, 12, Font.BOLD, DesktopStyle.TEXT_PRIMARY);
+        lbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+        field.setAlignmentX(Component.LEFT_ALIGNMENT);
+        field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        field.setPreferredSize(new Dimension(380, 36));
+        container.add(lbl);
+        container.add(Box.createVerticalStrut(4));
+        container.add(field);
+    }
+
+    private static JButton createModeTabButton(String title) {
+        JButton btn = new JButton(title);
+        btn.setFocusPainted(false);
+        btn.setBorderPainted(false);
+        btn.setOpaque(true);
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setFont(DesktopStyle.boldFont(13));
+        return btn;
+    }
+
+    private static void styleModeButton(JButton btn, boolean active) {
+        btn.setBackground(active ? DesktopStyle.BG_CARD : DesktopStyle.BG_APP);
+        btn.setForeground(active ? DesktopStyle.ACCENT_PRIMARY : DesktopStyle.TEXT_MUTED);
+        btn.setBorder(active
+                ? BorderFactory.createLineBorder(DesktopStyle.BORDER)
+                : BorderFactory.createEmptyBorder(1, 1, 1, 1));
+    }
+
     private void setInputsEnabled(boolean enabled) {
         usernameField.setEnabled(enabled);
         passwordField.setEnabled(enabled);
         loginButton.setEnabled(enabled);
+        regUsernameField.setEnabled(enabled);
+        regFullNameField.setEnabled(enabled);
+        regPasswordField.setEnabled(enabled);
+        regConfirmField.setEnabled(enabled);
+        registerButton.setEnabled(enabled);
+        tabLoginBtn.setEnabled(enabled);
+        tabRegisterBtn.setEnabled(enabled);
     }
 
     private void showError(String message) {
         String safe = (message == null || message.isBlank())
-                ? "Не удалось выполнить вход. Проверьте логин и пароль."
+                ? "Не удалось выполнить операцию. Проверьте введённые данные."
                 : message;
-        errorBanner.setText("<html><body style='width:315px'>" + escapeHtml(safe) + "</body></html>");
+        errorBanner.setText("<html><body style='width:370px'>" + escapeHtml(safe) + "</body></html>");
         errorBanner.setVisible(true);
         revalidate();
         repaint();

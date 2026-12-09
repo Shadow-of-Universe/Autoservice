@@ -51,6 +51,39 @@ public final class AuthRepository {
     }
 
     /**
+     * Регистрирует нового пользователя (роль «Наблюдатель») и сразу возвращает его сессию.
+     */
+    public UserSession register(String username, String password, String fullName) {
+        ErrorTranslator.validateUsername(username);
+        ErrorTranslator.validatePasswordPolicy(password);
+        String cleanUsername = username.trim();
+        String cleanFullName = ErrorTranslator.requireNonBlankMaxLength(fullName, 100, "ФИО");
+
+        String sql = "SELECT user_id, username, profile, db_role, full_name FROM app_security.register_self(?, ?, ?)";
+        try (Connection conn = db.openAuthConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, cleanUsername);
+            ps.setString(2, password);
+            ps.setString(3, cleanFullName);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    throw new TranslatedException("Не удалось завершить регистрацию. Попробуйте снова.");
+                }
+                int userId = rs.getInt("user_id");
+                String dbUsername = rs.getString("username");
+                UserProfile profile = UserProfile.fromCode(rs.getString("profile"));
+                String savedName = rs.getString("full_name");
+                return new UserSession(userId, dbUsername, profile, savedName);
+            }
+        } catch (SQLException ex) {
+            if ("23505".equals(ex.getSQLState())) {
+                throw new TranslatedException("Пользователь с таким логином уже зарегистрирован. Выберите другой логин.", ex);
+            }
+            throw new TranslatedException(ErrorTranslator.translate(ex), ex);
+        }
+    }
+
+    /**
      * Изменяет пароль текущего авторизованного пользователя.
      */
     public void changeOwnPassword(UserSession session, String oldPassword, String newPassword) {

@@ -46,7 +46,7 @@ public class MainFrame extends JFrame {
     public static final String SECTION_REPORTS = "REPORTS";
     public static final String SECTION_ADMIN = "ADMIN";
 
-    private static final int SIDEBAR_WIDTH = 236;
+    private static final int TOPBAR_HEIGHT = 66;
     private static final String DEFAULT_STATUS_TEXT = "Готово к работе.";
 
     private final AuthRepository authRepo;
@@ -214,47 +214,50 @@ public class MainFrame extends JFrame {
             contentPanel.add(adminPanel, SECTION_ADMIN);
         }
 
-        root.add(buildSidebar(session), BorderLayout.WEST);
+        root.add(buildTopBar(session), BorderLayout.NORTH);
 
         JPanel mainArea = new JPanel(new BorderLayout());
         mainArea.setBackground(DesktopStyle.BG_APP);
+        mainArea.setBorder(BorderFactory.createEmptyBorder(8, 12, 0, 12));
         mainArea.add(contentPanel, BorderLayout.CENTER);
-        mainArea.add(buildStatusBar(session), BorderLayout.SOUTH);
         root.add(mainArea, BorderLayout.CENTER);
+        root.add(buildStatusBar(session), BorderLayout.SOUTH);
 
         return root;
     }
 
-    private JPanel buildSidebar(UserSession session) {
-        JPanel sidebar = new JPanel(new BorderLayout());
-        sidebar.setBackground(DesktopStyle.BG_SIDEBAR);
-        sidebar.setPreferredSize(new Dimension(SIDEBAR_WIDTH, 0));
-        sidebar.setMinimumSize(new Dimension(SIDEBAR_WIDTH, 0));
-
-        // Фирменный заголовок
-        JPanel brandBox = new JPanel();
-        brandBox.setOpaque(false);
-        brandBox.setLayout(new BoxLayout(brandBox, BoxLayout.Y_AXIS));
-        brandBox.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0x273B5E)),
-                BorderFactory.createEmptyBorder(20, 18, 16, 18)
+    private JPanel buildTopBar(UserSession session) {
+        JPanel topBar = new JPanel(new BorderLayout(18, 0));
+        topBar.setBackground(DesktopStyle.BG_SIDEBAR);
+        topBar.setPreferredSize(new Dimension(0, TOPBAR_HEIGHT));
+        topBar.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 3, 0, DesktopStyle.ACCENT_PRIMARY),
+                BorderFactory.createEmptyBorder(10, 18, 10, 18)
         ));
 
-        JLabel brandTitle = DesktopStyle.label("Автосервис", 21, Font.BOLD, Color.WHITE);
-        brandTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JLabel brandSub = DesktopStyle.label("Информационная система", 12, Font.PLAIN, DesktopStyle.SIDEBAR_MUTED);
-        brandSub.setAlignmentX(Component.LEFT_ALIGNMENT);
+        // Левый блок: фирменная эмблема + название
+        JPanel brandBox = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 10, 0));
+        brandBox.setOpaque(false);
 
-        brandBox.add(brandTitle);
-        brandBox.add(Box.createVerticalStrut(4));
-        brandBox.add(brandSub);
-        sidebar.add(brandBox, BorderLayout.NORTH);
+        JLabel emblem = DesktopStyle.createBadge("АС", DesktopStyle.ACCENT_PRIMARY, Color.WHITE);
+        emblem.setFont(DesktopStyle.boldFont(15));
+        emblem.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
 
-        // Навигация по бизнес-разделам
-        JPanel navPanel = new JPanel();
+        JPanel titles = new JPanel();
+        titles.setOpaque(false);
+        titles.setLayout(new BoxLayout(titles, BoxLayout.Y_AXIS));
+        JLabel brandTitle = DesktopStyle.label("Автосервис", 17, Font.BOLD, Color.WHITE);
+        JLabel brandSub = DesktopStyle.label("Управление сервисом", 11, Font.PLAIN, DesktopStyle.SIDEBAR_MUTED);
+        titles.add(brandTitle);
+        titles.add(brandSub);
+
+        brandBox.add(emblem);
+        brandBox.add(titles);
+        topBar.add(brandBox, BorderLayout.WEST);
+
+        // Центр: горизонтальные вкладки бизнес-разделов
+        JPanel navPanel = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 6, 4));
         navPanel.setOpaque(false);
-        navPanel.setLayout(new BoxLayout(navPanel, BoxLayout.Y_AXIS));
-        navPanel.setBorder(BorderFactory.createEmptyBorder(14, 10, 14, 10));
 
         addNavButton(navPanel, SECTION_ORDERS, "Заказы");
         addNavButton(navPanel, SECTION_CLIENTS, "Клиенты");
@@ -263,90 +266,71 @@ public class MainFrame extends JFrame {
         if (session.isAdmin()) {
             addNavButton(navPanel, SECTION_ADMIN, "Администрирование");
         }
-        navPanel.add(Box.createVerticalGlue());
-        sidebar.add(navPanel, BorderLayout.CENTER);
+        topBar.add(navPanel, BorderLayout.CENTER);
 
-        // Нижний блок пользователя
-        JPanel userBox = new JPanel();
-        userBox.setOpaque(false);
-        userBox.setLayout(new BoxLayout(userBox, BoxLayout.Y_AXIS));
-        userBox.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(0x273B5E)),
-                BorderFactory.createEmptyBorder(14, 14, 16, 14)
-        ));
+        // Правый блок: пользователь + действия
+        JPanel rightBox = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 2));
+        rightBox.setOpaque(false);
 
-        JLabel userNameLabel = DesktopStyle.label(session.fullName(), 13, Font.BOLD, Color.WHITE);
-        userNameLabel.setToolTipText(session.fullName());
-        userNameLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JPanel userMeta = new JPanel();
+        userMeta.setOpaque(false);
+        userMeta.setLayout(new BoxLayout(userMeta, BoxLayout.Y_AXIS));
+        JLabel userNameLabel = DesktopStyle.label(session.fullName(), 12, Font.BOLD, Color.WHITE);
+        userNameLabel.setAlignmentX(Component.RIGHT_ALIGNMENT);
+        JLabel userRoleLabel = DesktopStyle.label(session.profile().getDisplayName(), 11, Font.PLAIN, DesktopStyle.SIDEBAR_MUTED);
+        userRoleLabel.setAlignmentX(Component.RIGHT_ALIGNMENT);
+        userMeta.add(userNameLabel);
+        userMeta.add(userRoleLabel);
 
-        JLabel userRoleLabel = DesktopStyle.label(
-                session.profile().getDisplayName(),
-                12,
-                Font.PLAIN,
-                DesktopStyle.SIDEBAR_MUTED
-        );
-        userRoleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        JButton changePasswordBtn = createSidebarActionButton("Сменить пароль");
+        JButton changePasswordBtn = createTopActionButton("Пароль");
+        changePasswordBtn.setToolTipText("Сменить собственный пароль");
         changePasswordBtn.addActionListener(e -> Dialogs.showChangePasswordDialog(this, authRepo, session));
 
-        JButton logoutBtn = createSidebarActionButton("Выйти из системы");
+        JButton logoutBtn = createTopActionButton("Выйти");
         logoutBtn.addActionListener(e -> logout());
 
-        userBox.add(userNameLabel);
-        userBox.add(Box.createVerticalStrut(3));
-        userBox.add(userRoleLabel);
-        userBox.add(Box.createVerticalStrut(12));
-        userBox.add(changePasswordBtn);
-        userBox.add(Box.createVerticalStrut(8));
-        userBox.add(logoutBtn);
+        rightBox.add(userMeta);
+        rightBox.add(Box.createHorizontalStrut(4));
+        rightBox.add(changePasswordBtn);
+        rightBox.add(logoutBtn);
 
-        sidebar.add(userBox, BorderLayout.SOUTH);
-        return sidebar;
+        topBar.add(rightBox, BorderLayout.EAST);
+        return topBar;
     }
 
     private void addNavButton(JPanel container, String sectionKey, String title) {
-        JButton btn = new JButton(title);
-        btn.setHorizontalAlignment(SwingConstants.LEFT);
-        btn.setFont(DesktopStyle.regularFont(14));
+        JButton btn = new JButton(title) {
+            @Override
+            protected void paintComponent(java.awt.Graphics g) {
+                java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+                boolean active = sectionKey.equals(activeSectionKey);
+                Color bg = active ? DesktopStyle.BG_SIDEBAR_ACTIVE
+                        : (getModel().isRollover() ? DesktopStyle.BG_SIDEBAR_HOVER : DesktopStyle.BG_SIDEBAR);
+                g2.setColor(bg);
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 16, 16);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        btn.setFont(DesktopStyle.regularFont(13));
         btn.setForeground(DesktopStyle.SIDEBAR_TEXT);
-        btn.setBackground(DesktopStyle.BG_SIDEBAR);
-        btn.setOpaque(true);
-        btn.setContentAreaFilled(true);
+        btn.setOpaque(false);
+        btn.setContentAreaFilled(false);
         btn.setBorderPainted(false);
         btn.setFocusPainted(false);
-        btn.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
+        btn.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btn.setAlignmentX(Component.LEFT_ALIGNMENT);
-        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-        btn.setPreferredSize(new Dimension(SIDEBAR_WIDTH - 20, 42));
 
         btn.addActionListener(e -> selectSection(sectionKey, true));
-        btn.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                if (!sectionKey.equals(activeSectionKey)) {
-                    btn.setBackground(DesktopStyle.BG_SIDEBAR_HOVER);
-                }
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e) {
-                if (!sectionKey.equals(activeSectionKey)) {
-                    btn.setBackground(DesktopStyle.BG_SIDEBAR);
-                }
-            }
-        });
-
         navButtons.put(sectionKey, btn);
         container.add(btn);
-        container.add(Box.createVerticalStrut(4));
     }
 
-    private JButton createSidebarActionButton(String text) {
-        Color normalBg = new Color(0x1F3355);
-        Color hoverBg = DesktopStyle.BG_SIDEBAR_HOVER;
-        Color borderCol = new Color(0x354F7A);
+    private JButton createTopActionButton(String text) {
+        Color normalBg = new Color(0x2B3038);
+        Color hoverBg = new Color(0x3B424D);
+        Color borderCol = new Color(0x464E5B);
 
         JButton btn = new JButton(text);
         btn.setFont(DesktopStyle.boldFont(12));
@@ -356,12 +340,9 @@ public class MainFrame extends JFrame {
         btn.setContentAreaFilled(true);
         btn.setFocusPainted(false);
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btn.setAlignmentX(Component.LEFT_ALIGNMENT);
-        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
-        btn.setPreferredSize(new Dimension(SIDEBAR_WIDTH - 28, 34));
         btn.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(borderCol),
-                BorderFactory.createEmptyBorder(6, 10, 6, 10)
+                BorderFactory.createEmptyBorder(6, 11, 6, 11)
         ));
         btn.addMouseListener(new MouseAdapter() {
             @Override
@@ -423,9 +404,9 @@ public class MainFrame extends JFrame {
         for (Map.Entry<String, JButton> entry : navButtons.entrySet()) {
             boolean active = entry.getKey().equals(activeSectionKey);
             JButton btn = entry.getValue();
-            btn.setBackground(active ? DesktopStyle.BG_SIDEBAR_ACTIVE : DesktopStyle.BG_SIDEBAR);
             btn.setForeground(active ? Color.WHITE : DesktopStyle.SIDEBAR_TEXT);
-            btn.setFont(active ? DesktopStyle.boldFont(14) : DesktopStyle.regularFont(14));
+            btn.setFont(active ? DesktopStyle.boldFont(13) : DesktopStyle.regularFont(13));
+            btn.repaint();
         }
     }
 

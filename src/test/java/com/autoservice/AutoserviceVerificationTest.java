@@ -154,6 +154,22 @@ class AutoserviceVerificationTest {
         assertThrows(ValidationException.class, () -> ErrorTranslator.validatePasswordPolicy("alllowercase123!"));
         assertThrows(ValidationException.class, () -> ErrorTranslator.validatePasswordPolicy("NoSpecialChar123"));
         assertDoesNotThrow(() -> ErrorTranslator.validatePasswordPolicy("Valid_P@ss2026"));
+
+        // Self-registration via LoginPanel / AuthRepository.register -> safe READER role + duplicate check
+        UserSession selfReg = null;
+        try {
+            selfReg = authRepo.register("self_reg_demo", "Self_R3g#2026!", "Самостоятельный Пользователь");
+            assertEquals(UserProfile.READER, selfReg.profile());
+            assertEquals("self_reg_demo", selfReg.username());
+            assertThrows(TranslatedException.class, () ->
+                    authRepo.register("self_reg_demo", "Self_R3g#2026!", "Дубликат"));
+            UserSession relogin = authRepo.authenticate("self_reg_demo", "Self_R3g#2026!");
+            assertEquals(selfReg.userId(), relogin.userId());
+        } finally {
+            if (selfReg != null) {
+                adminRepo.deleteUser(adminSession, selfReg.userId());
+            }
+        }
     }
 
     @Test

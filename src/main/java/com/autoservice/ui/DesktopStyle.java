@@ -47,35 +47,35 @@ public final class DesktopStyle {
 
     public static final Locale RU_LOCALE = Locale.forLanguageTag("ru-RU");
 
-    public static final Color BG_APP = new Color(0xF4F6FA);
+    public static final Color BG_APP = new Color(0xF5F3EE);
     public static final Color BG_CARD = Color.WHITE;
-    public static final Color BG_HEADER_SOFT = new Color(0xF8FAFD);
-    public static final Color BG_SIDEBAR = new Color(0x14233C);
-    public static final Color BG_SIDEBAR_HOVER = new Color(0x243B60);
-    public static final Color BG_SIDEBAR_ACTIVE = new Color(0x304C7C);
-    public static final Color SIDEBAR_TEXT = new Color(0xEDF3FF);
-    public static final Color SIDEBAR_MUTED = new Color(0xBCCBE4);
+    public static final Color BG_HEADER_SOFT = new Color(0xF9F6F0);
+    public static final Color BG_SIDEBAR = new Color(0x1E2126);
+    public static final Color BG_SIDEBAR_HOVER = new Color(0x2D323B);
+    public static final Color BG_SIDEBAR_ACTIVE = new Color(0xD97706);
+    public static final Color SIDEBAR_TEXT = new Color(0xF3F4F6);
+    public static final Color SIDEBAR_MUTED = new Color(0xB8BDC7);
 
-    public static final Color TEXT_PRIMARY = new Color(0x17243B);
-    public static final Color TEXT_MUTED = new Color(0x52627A);
-    public static final Color BORDER = new Color(0xDDE4ED);
-    public static final Color BORDER_SUBTLE = new Color(0xECF0F5);
+    public static final Color TEXT_PRIMARY = new Color(0x1F2328);
+    public static final Color TEXT_MUTED = new Color(0x656D76);
+    public static final Color BORDER = new Color(0xE4DFD5);
+    public static final Color BORDER_SUBTLE = new Color(0xEFECE6);
 
-    public static final Color ACCENT_PRIMARY = new Color(0x2555CB);
-    public static final Color ACCENT_PRIMARY_HOVER = new Color(0x2049B2);
-    public static final Color ACCENT_PRIMARY_PRESSED = new Color(0x1C409C);
-    public static final Color ACCENT_PRIMARY_LIGHT = new Color(0xE9F0FF);
+    public static final Color ACCENT_PRIMARY = new Color(0xC96408);
+    public static final Color ACCENT_PRIMARY_HOVER = new Color(0xAE5505);
+    public static final Color ACCENT_PRIMARY_PRESSED = new Color(0x8E4403);
+    public static final Color ACCENT_PRIMARY_LIGHT = new Color(0xFDF1E3);
 
-    public static final Color SUCCESS = new Color(0x147151);
-    public static final Color SUCCESS_HOVER = new Color(0x105D43);
-    public static final Color SUCCESS_LIGHT = new Color(0xE6F4EE);
+    public static final Color SUCCESS = new Color(0x1E7A56);
+    public static final Color SUCCESS_HOVER = new Color(0x166043);
+    public static final Color SUCCESS_LIGHT = new Color(0xE7F6EF);
 
-    public static final Color WARNING = new Color(0x8B570B);
-    public static final Color WARNING_LIGHT = new Color(0xFEF3C7);
+    public static final Color WARNING = new Color(0xA16207);
+    public static final Color WARNING_LIGHT = new Color(0xFEF9C3);
 
-    public static final Color DANGER = new Color(0xA5363C);
-    public static final Color DANGER_HOVER = new Color(0x8C2A30);
-    public static final Color DANGER_LIGHT = new Color(0xFDECEC);
+    public static final Color DANGER = new Color(0xB91C1C);
+    public static final Color DANGER_HOVER = new Color(0x991B1B);
+    public static final Color DANGER_LIGHT = new Color(0xFEE2E2);
 
     public static final String FONT_FAMILY = "Segoe UI";
 
@@ -221,7 +221,7 @@ public final class DesktopStyle {
                         }
                         default -> {
                             if (getModel().isPressed()) {
-                                fill = new Color(0xDCE7F8);
+                                fill = new Color(0xF6E4CE);
                             } else if (getModel().isRollover()) {
                                 fill = ACCENT_PRIMARY_LIGHT;
                             } else {
@@ -233,9 +233,9 @@ public final class DesktopStyle {
                 }
 
                 g2.setColor(fill);
-                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 14, 14);
                 g2.setColor(stroke);
-                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 14, 14);
                 g2.dispose();
 
                 setForeground(!isEnabled()
@@ -263,17 +263,21 @@ public final class DesktopStyle {
     }
 
     public static JPanel createCard(LayoutManager layout, int padding) {
-        JPanel panel = new JPanel(layout);
-        panel.setBackground(BG_CARD);
-        Border line = BorderFactory.createLineBorder(BORDER);
-        if (padding > 0) {
-            panel.setBorder(BorderFactory.createCompoundBorder(
-                    line,
-                    BorderFactory.createEmptyBorder(padding, padding, padding, padding)
-            ));
-        } else {
-            panel.setBorder(line);
-        }
+        JPanel panel = new JPanel(layout) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(BG_CARD);
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 14, 14);
+                g2.setColor(BORDER);
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 14, 14);
+                g2.dispose();
+            }
+        };
+        panel.setOpaque(false);
+        int pad = Math.max(1, padding);
+        panel.setBorder(BorderFactory.createEmptyBorder(pad, pad, pad, pad));
         return panel;
     }
 
@@ -364,7 +368,7 @@ public final class DesktopStyle {
                 setHorizontalAlignment(alignment);
                 setText(value == null ? "—" : value.toString());
                 if (!isSelected) {
-                    setBackground(row % 2 == 0 ? BG_CARD : new Color(0xFAFBFD));
+                    setBackground(row % 2 == 0 ? BG_CARD : new Color(0xFCFBF8));
                     setForeground(TEXT_PRIMARY);
                 }
                 return this;

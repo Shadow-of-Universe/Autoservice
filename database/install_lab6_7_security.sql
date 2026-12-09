@@ -301,6 +301,45 @@ $$;
 REVOKE ALL ON FUNCTION app_security.verify_login(TEXT, TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app_security.verify_login(TEXT, TEXT) TO as_auth;
 
+-- Самостоятельная регистрация нового пользователя (только профиль READER / роль as_reader)
+CREATE OR REPLACE FUNCTION app_security.register_self(
+    p_username  TEXT,
+    p_password  TEXT,
+    p_full_name TEXT
+) RETURNS TABLE (
+    user_id   INT,
+    username  VARCHAR,
+    profile   VARCHAR,
+    db_role   VARCHAR,
+    full_name VARCHAR
+) LANGUAGE plpgsql SECURITY DEFINER SET search_path = app_security, public, pg_catalog AS $$
+BEGIN
+    IF p_username IS NULL OR p_username !~ '^[a-z][a-z0-9_]{2,31}$'
+       OR left(p_username, 3) = 'pg_' OR left(p_username, 3) = 'as_' THEN
+        RAISE EXCEPTION USING ERRCODE = '22023',
+            MESSAGE = 'Логин: от 3 до 32 символов (латиница в нижнем регистре, цифры, _), начинается с буквы';
+    END IF;
+
+    PERFORM app_security.check_password_policy(p_password);
+
+    RETURN QUERY
+    INSERT INTO app_security.users(username, password_hash, profile, db_role, full_name, is_active, is_protected, last_login)
+    VALUES (
+        p_username,
+        crypt(p_password, gen_salt('bf', 12)),
+        'READER',
+        'as_reader',
+        COALESCE(NULLIF(trim(p_full_name), ''), p_username),
+        TRUE,
+        FALSE,
+        NOW()
+    )
+    RETURNING users.user_id, users.username, users.profile, users.db_role, users.full_name;
+END;
+$$;
+REVOKE ALL ON FUNCTION app_security.register_self(TEXT, TEXT, TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app_security.register_self(TEXT, TEXT, TEXT) TO as_auth;
+
 -- Смена собственного пароля (доступна всем авторизованным ролям)
 CREATE OR REPLACE FUNCTION app_security.change_own_password(
     p_username     TEXT,
